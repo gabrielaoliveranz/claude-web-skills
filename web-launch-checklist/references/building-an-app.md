@@ -19,6 +19,20 @@ Almost every serious bug in a small app comes from a variable nobody thought abo
 | Identity of items | Is every item keyed by a unique id? | Items without an id shared one key: setting aside one goal marked them all |
 | Emails and accounts | Will people use the same email everywhere? | The trial used one email and the payment another; the app couldn't find the payment |
 
+## Money, dates and totals: rules from two real apps
+Each of these was a real bug in a budgeting app or a billing app, and several appeared in both. Check a new app against all of them before the first release.
+- **The app never invents a date that moves money.** A date it fills in (a new income, a session, a reminder) is empty or obvious. If an item is dated today, ask "Did it happen or come in today?" before adding money. One app defaulted a new income to "tomorrow" and counted a day early.
+- **Nothing is collected or marked by itself.** If an amount can differ from week to week, ask the real amount before adding it. If the app applies money by itself (a credit balance used when marking something done), the confirmation says how much.
+- **Calendar days are built from the local year, month and day,** never from `toISOString().slice(0, 10)`: in New Zealand that gives the previous day.
+- **Say what happens to overdue things** when the week or month changes. They stay visible as overdue; they neither vanish nor move on their own.
+- **Every editable amount has a visible "Change" button.** A value that looks like plain text is never discovered (a salary could not be changed because nobody saw it was tappable).
+- **Changing an amount asks "just this time" or "this and the next ones",** and if the money was already collected, it corrects the account and the totals in the same action.
+- **Deleting something that already added money says what happens to that money** and offers to take it out or keep it. Real money (payments) is voided, never removed. Cancelling a paid item with no charge offers "keep as credit" and never silently removes the money from the total.
+- **Undo returns the exact original amount** (stored, not recomputed). The same payment cannot be recorded twice from two screens: derived records get deterministic ids and the code checks before adding.
+- **Selectors list every option that exists** (accounts, categories, durations) plus the value an item already has, even when it is not in a preset list. A fixed list hides real data.
+- **Every total says what it is:** collected (money in), pending (owed) or expected (planned). Tapping it shows the breakdown. Expected money is never added to a headline without saying so. With two sources (pay plus other income) the headline is the total and the parts are listed below.
+- **"Does not match" warnings count legitimate moves first** (money set aside on purpose, credit balance). A false alarm teaches people to ignore the real ones.
+
 ## Method for every new app
 1. Write the data model and this table before coding.
 2. Build three test users with real-looking data:
@@ -28,6 +42,8 @@ Almost every serious bug in a small app comes from a variable nobody thought abo
 3. Write acceptance criteria as testable sentences ("I change the amount in Plan and it shows in Home, Bills and Calendar").
 4. Test on a simulated phone with those users, in every language, before each release.
 5. Compare what the app says with reality (the bank balance, the person's own screenshots) before calling a fix done.
+6. Write the tests that mirror real mistakes (two devices, an item dated today, changing an amount already collected, deleting something that added money), run them on the new version and on the previous one, and ship only if they pass on the first and fail on the second.
+7. When the same architecture powers a second app, audit it with this whole page the day a bug is fixed in the first one.
 
 ## Architecture rules that held up
 - **No framework, no build step** for small apps: one `index.html` (styles, code, icons, fonts embedded so it works offline), `manifest.webmanifest`, icons, `sw.js`, `version.json`. Edit and publish.

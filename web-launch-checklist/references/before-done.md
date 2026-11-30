@@ -23,6 +23,11 @@ Go through every line that applies to the change. If a line couldn't be checked,
 - **Copies of numbers and promises:** a changed figure or promise is updated everywhere it appears (pages, share card, README, PDFs).
 - **Real phone:** look at it on a real phone if the change is visible on phones.
 
+## Check the tests and the files
+- **Every new test also runs on the previous release** and must fail there. A test that passes on both proves nothing.
+- **Several sessions can edit the same file** (a single `index.html`). Before replacing it, compare its `sha256` with the one you patched. If it changed, reapply your changes on the current file; never replace it. After copying it to the real folder, compare the `sha256` on both sides before committing.
+- **Sibling apps built the same way get the same audit** the day a bug is fixed in one of them.
+
 ## Hand over
 - List what changed and where.
 - Say plainly what you could not test (a real iPhone, a live payment, an email in the inbox).
