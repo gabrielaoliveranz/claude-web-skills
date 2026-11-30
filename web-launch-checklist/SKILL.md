@@ -15,7 +15,7 @@ Every item in this skill is a bug that really happened while building two websit
 
 | If the task touches... | Read |
 |---|---|
-| Starting a new app, its data or its logic | `references/building-an-app.md` |
+| Starting a new app, its data or its logic, or anything about money, dates, totals, editing and deleting amounts | `references/building-an-app.md` |
 | Updates, reminders, PDF and Excel exports, imports, backups, insights in an app with no server | `references/app-features.md` |
 | Domain, DNS, Cloudflare, email, Paddle, GitHub Pages, forms, a private app behind a sign-in, Google Calendar | `references/connecting-services.md` |
 | Sending mail as your own domain (Gmail "Send mail as", SPF, DKIM, DMARC, Resend), signatures per language | `references/email-deliverability.md` |
@@ -25,7 +25,7 @@ Every item in this skill is a bug that really happened while building two websit
 | Forms, sheets, scrolling or anything on phones | `references/phones.md` |
 | A new domain, an API call, moving the app | `references/csp-and-domains.md` |
 | Checkout, subscriptions, webhooks or pricing | `references/payments.md` |
-| Buttons built in JavaScript, or account states | `references/app-code.md` |
+| Buttons built in JavaScript, account states, closing panels, confirm dialogs, or picking items | `references/app-code.md` |
 | A static site going live: sitemap, canonical URLs, share images, 404 page, Cloudflare quirks, caching, forms, honest content | `references/static-site-checks.md` |
 | A newsletter issue, an archive page of issues, or a campaign email that has to match the site | `references/newsletter-and-email.md` |
 | Setting up CI, a check that fails (or passes) for the wrong reason, or testing an app update with old data | `references/testing-and-ci.md` |
@@ -57,7 +57,9 @@ Run them from the project folder, giving the script's full path. `check-static.m
 - Test languages through a local HTTP server, never `file://`.
 - Never tell users to delete or reinstall a home-screen app before they have a backup.
 - A webhook marked "succeeded" only means your endpoint answered. Open the payload.
-- Break a check on purpose once before trusting it.
+- Break a check on purpose once before trusting it. Every new test also runs on the previous release and must fail there.
+- Before replacing a file another session may have edited (a single `index.html`), compare its sha256 with the one you patched and reapply your changes on the current file; never replace it.
+- When a bug is fixed in one app, audit every sibling app built the same way with the same list that day.
 - Link to the address the host really serves (`/guide`, not `guide.html`), and keep a canonical in the HTML itself; a script may only update that tag. Both caused Search Console reports on a live site.
 - Before finishing a site change, open the Search Console emails and Pages report of the live site, if there are any, and compare.
 - Say plainly what you could not test.
