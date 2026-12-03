@@ -63,6 +63,8 @@ It helps you:
 
 An n8n flow that reads invoices with an AI node looks finished after the first successful run. It is not: the same file is read twice, totals are counted twice, a test file comes back from a folder you moved it to, and an alert never arrives because the app was left in test mode. This skill makes Claude build the flow in the order that avoids those, one plain step at a time.
 
+**See it working:** the [invoice-register-n8n](https://github.com/gabrielaoliveranz/invoice-register-n8n) repo is a complete example built with these rules: five workflows, the code, invented sample data and screenshots.
+
 It helps you:
 - **Build the register.** Read PDFs, extract invoice lines with an AI node, write one Excel row per line, and process only new files so you do not pay the AI to re-read old ones.
 - **Stop double counting.** A duplicate check (same supplier and invoice number under a different file), a monthly summary that counts each invoice once, and a run log computed from the register itself.

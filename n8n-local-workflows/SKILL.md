@@ -5,6 +5,8 @@ description: "Use when building, fixing, scheduling or handing over n8n workflow
 
 # n8n local workflows
 
+A complete working example of these rules (five workflows, code, sample data and screenshots) is public: https://github.com/gabrielaoliveranz/invoice-register-n8n
+
 For a person learning n8n on their own computer, and later setting it up for small businesses. Explain what each step is for in one plain sentence, then give one step at a time and wait for the result. Use English menu names exactly as they appear on screen. Use New Zealand/UK spelling and no long dashes.
 
 ## What to read
