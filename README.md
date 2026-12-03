@@ -1,6 +1,6 @@
-# Web skills for Claude
+# Skills for Claude
 
-Two Claude skills for building small web products without repeating the usual mistakes. They come from shipping three real products (a consultancy website, an installable budgeting app, and a paid app with its sales site) over about 250 commits. Every rule is a bug that actually happened.
+Three Claude skills. Two are for building small web products without repeating the usual mistakes, and come from shipping three real products (a consultancy website, an installable budgeting app, and a paid app with its sales site) over about 250 commits. The third is for building n8n automations that read invoices with AI and keep an Excel register. Every rule is a bug that actually happened.
 
 [![Screenshots from check-pages.mjs at 390, 820 and 1440 px](docs/check-pages.png)](docs/check-pages.png)
 
@@ -59,7 +59,20 @@ It helps you:
 - **Design data screens that read at a glance.** Right-aligned numbers, one precision per column, real card elevation, obvious hover states, human tooltips, one colour language, and a contrast audit that includes chart axes and translucent backgrounds.
 - **Hand over with confidence.** A review at four screen sizes, light and dark, and in the longest language, so nothing is cut off and nothing breaks.
 
-The two work on their own or together. When both are installed, the design skill uses the checklist's page and state checkers for its final review.
+### `n8n-local-workflows`: so your automation keeps working when nobody is watching
+
+An n8n flow that reads invoices with an AI node looks finished after the first successful run. It is not: the same file is read twice, totals are counted twice, a test file comes back from a folder you moved it to, and an alert never arrives because the app was left in test mode. This skill makes Claude build the flow in the order that avoids those, one plain step at a time.
+
+It helps you:
+- **Build the register.** Read PDFs, extract invoice lines with an AI node, write one Excel row per line, and process only new files so you do not pay the AI to re-read old ones.
+- **Stop double counting.** A duplicate check (same supplier and invoice number under a different file), a monthly summary that counts each invoice once, and a run log computed from the register itself.
+- **Show amounts in your own currency, honestly.** A currency column from published reference rates, labelled as an estimate, with a plan to reconcile against the bank statement.
+- **Get told when something needs you.** An email when an automatic run fails and another when new invoices need review, including the Google Cloud setup that does not silently expire after seven days.
+- **Test without damaging real data.** Why saved test data can overwrite a register, and the safest end-to-end test (copy an invoice under a new name).
+- **Deliver a report a client is proud to open.** A formatted Excel for the accountant built automatically on every run (cards, month and category tables, highlighted biggest row, business use %), configurable with the client's logo, colours and fonts, plus a brand intake list, layout rules and a checklist to run before handover.
+- **Set it up for a client.** Who owns n8n, the credentials and the data, what changes for Google Workspace, Gmail or Microsoft 365, a licence summary to check, a setup session, a handover sheet, and a file naming and folder format.
+
+The web skills work on their own or together. When both are installed, the design skill uses the checklist's page and state checkers for its final review.
 
 ## Installation
 
@@ -68,22 +81,23 @@ The two work on their own or together. When both are installed, the design skill
 macOS or Linux:
 ```
 git clone https://github.com/gabrielaoliveranz/claude-web-skills.git
-cp -r claude-web-skills/web-launch-checklist claude-web-skills/web-design-playbook ~/.claude/skills/
+cp -r claude-web-skills/web-launch-checklist claude-web-skills/web-design-playbook claude-web-skills/n8n-local-workflows ~/.claude/skills/
 ```
 
 Windows (PowerShell):
 ```
 git clone https://github.com/gabrielaoliveranz/claude-web-skills.git
-Copy-Item -Recurse claude-web-skills\web-launch-checklist, claude-web-skills\web-design-playbook $HOME\.claude\skills\
+Copy-Item -Recurse claude-web-skills\web-launch-checklist, claude-web-skills\web-design-playbook, claude-web-skills\n8n-local-workflows $HOME\.claude\skills\
 ```
 
 To use them in one project only, copy them into that project's `.claude/skills/` folder instead.
 
 ### claude.ai and the desktop app
 
-1. Download the two ZIPs. They're ready to upload as they are, so don't unzip them:
+1. Download the ZIPs for the skills you want. They're ready to upload as they are, so don't unzip them:
    - **[web-launch-checklist.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/web-launch-checklist.zip)**
    - **[web-design-playbook.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/web-design-playbook.zip)**
+   - **[n8n-local-workflows.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/n8n-local-workflows.zip)** (available once the next release is published)
 
    These links always point to the [latest release](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest).
 2. In **Settings › Capabilities**, check that **Code execution and file creation** is on (called **Create and edit files** in the newer layout). Skills need it.
@@ -119,6 +133,8 @@ There's no need to call them by name. Claude loads a skill when the task matches
 - *"Add a contact form and make sure it works on phones."*
 - *"My site switches language with ?lang=. Make every language show up on Google."*
 - *"Make the link preview and favicon for the site."*
+- *"Build an n8n flow that reads my invoices into an Excel register and only processes new ones."*
+- *"My n8n alert email never arrives. Why?"*
 
 You can also run the scripts yourself, from your site's folder:
 ```
@@ -191,6 +207,14 @@ web-design-playbook/
 │   ├── dashboards-and-data.md tables, KPI cards, charts, contrast audits
 │   └── ...                   identity, phone screens, header, patterns, cards, motion, review
 └── assets/DESIGN-template.md template to define a new product's identity
+n8n-local-workflows/
+├── SKILL.md                  setup facts, the standard pattern, 33 lessons from real bugs
+└── references/
+    ├── recipes.md            code for the Code nodes (only new files, duplicate check, monthly summary, run log, review email, Gmail intake, accountant report)
+    ├── money-and-reports.md  currency columns, bank statements and reconciliation
+    ├── email-and-alerts.md   Gmail connection, error alert, review alert
+    ├── clients-and-files.md  setting n8n up for a client, ownership, file naming
+    └── client-delivery.md    brand intake, logo and colours, premium layout, checklist before handover
 tests/                        fixtures and the test runner for the scripts (npm test)
 docs/                         image for this README
 ```
