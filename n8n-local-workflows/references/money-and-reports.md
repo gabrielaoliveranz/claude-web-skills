@@ -18,6 +18,9 @@ Rule: the bank statement is the truth for what was paid. Design: estimate at inv
 - Keep the account identifier a statement must carry in one variable, because one mailbox can receive statements for several accounts (personal and company) and only the right one should be saved.
 - The monthly summary prefers `paid_<home>` when it exists, so reports improve after each reconciliation without changing the flow.
 - If the business has an accountant with access to the bank account, the accountant checking the figures may be enough. Agree this before building the matching.
+- Show both numbers side by side in the report: the invoice converted at the estimate rate, the amount paid per bank, the amount used (bank if it exists, otherwise the estimate), and a Difference column (bank minus estimate). Add a Basis column that says where each figure comes from: "Bank statement", "NZD invoice" or "Estimated (ECB rate)". For foreign-currency subscriptions the bank line is the real cost, because the card statement includes the bank's own rate and any foreign transaction fee. The Difference column makes that cost visible.
+- An estimate that never finds its statement must not stay quiet forever (lesson 38). Give the report a setting such as `staleEstimateDays` (60) and mark foreign-currency rows with no bank match older than that as Review, with a Basis text that says so.
+- Matching tolerance: allow the larger of a few dollars or a percentage of the invoice (8% worked for USD subscriptions), and a date window around the invoice date (7 days before to 10 days after). Keep these as variables at the top of the code.
 
 ## Duplicates, summary, run log
 

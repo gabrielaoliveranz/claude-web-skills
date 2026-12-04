@@ -35,7 +35,7 @@ A one-off setup fee plus a monthly maintenance fee. The client pays their own n8
 
 Consistent names let the flow, the accountant and the person all find things.
 
-- File: `YYYY-MM_Type_Supplier.pdf` (for example `2026-11_Power_Meridian.pdf`). The month is the invoice month.
+- File: `YYYY-MM_Type_Supplier.pdf` (for example `2026-11_Power_ExamplePower.pdf`). The month is the invoice month.
 - One folder per financial year, with category subfolders numbered so they sort (`01_Software_Subscriptions`, `05_Home_Office_Power`, and so on). The flow takes the category from the folder name.
 - `Bank_Statements/YYYY-MM_Statement_Bank_Account.pdf` for statements, outside the invoice folders.
 - `_agent_output/` for everything the flow writes (register, summary, run log). `_to_delete/` for files to remove later. Both are excluded from the flow's reading (lesson 10).

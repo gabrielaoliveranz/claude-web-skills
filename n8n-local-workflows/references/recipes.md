@@ -155,20 +155,20 @@ In the Gmail node, Options, turn off Append n8n Attribution, or every email ends
 
 ## Gmail intake: route attachments
 
-Workflow: trigger, Gmail Get Many messages (Simplify off, search `has:attachment filename:pdf newer_than:10d`, Options Download Attachments on), this Code node, then Write File to Disk with the path in Expression mode using forward slashes: `C:/Users/<you>/.../<year folder>/{{ $json.folder }}/{{ $json.fileName }}`, binary field `data`, Execute Once off. Saving the same file again on a later run is harmless: the name is built from the email date, type and supplier, so the flow sees a name it already knows. Test first up to this Code node and read the output, then run the Write node once and move the test PDFs out.
+Workflow: trigger, Gmail Get Many messages (Simplify off, search `has:attachment filename:pdf newer_than:10d`, or the dynamic query from the next section, Options Download Attachments on and Settings > Always Output Data on), this Code node, then Write File to Disk with the path in Expression mode using forward slashes: `C:/Users/<you>/.../<year folder>/{{ $json.folder }}/{{ $json.fileName }}`, binary field `data`, Execute Once off. Saving the same file again on a later run is harmless: the name is built from the email date, type and supplier, so the flow sees a name it already knows. Test first up to this Code node and read the output, then run the Write node once and move the test PDFs out.
 
 ```javascript
 // Route attachments: keeps only PDFs from known suppliers and decides folder and file name.
 // To add a supplier, add one line to ROUTES. 'match' is a piece of the sender's email address.
 const ROUTES = [
-  { match: 'anthropic',      folder: '01_Software_Subscriptions', type: 'Software',  supplier: 'Anthropic' },
-  { match: 'namecheap',      folder: '01_Software_Subscriptions', type: 'Domain',    supplier: 'Namecheap' },
-  { match: 'midjourney',     folder: '01_Software_Subscriptions', type: 'Software',  supplier: 'Midjourney' },
-  { match: 'domainsdirect',  folder: '01_Software_Subscriptions', type: 'Domain',    supplier: 'DomainsDirect' },
-  { match: 'meridian',       folder: '05_Home_Office_Power',      type: 'Power',     supplier: 'Meridian' },
-  { match: '2degrees',       folder: '06_Home_Office_Broadband',  type: 'Broadband', supplier: '2degrees' },
-  { match: 'spark',          folder: '07_Mobile_Phone',           type: 'Mobile',    supplier: 'Spark' },
-  { match: 'humanitix',      folder: '09_Networking_Events',      type: 'Event',     supplier: 'Humanitix' },
+  { match: 'examplesoft',      folder: '01_Software_Subscriptions', type: 'Software',  supplier: 'Example Software' },
+  { match: 'exampledomains',   folder: '01_Software_Subscriptions', type: 'Domain',    supplier: 'Example Domains' },
+  { match: 'exampleapp',       folder: '01_Software_Subscriptions', type: 'Software',  supplier: 'Example App' },
+  { match: 'exampleregistrar', folder: '01_Software_Subscriptions', type: 'Domain',    supplier: 'Example Registrar' },
+  { match: 'examplepower',     folder: '05_Home_Office_Power',      type: 'Power',     supplier: 'Example Power' },
+  { match: 'examplebroadband', folder: '06_Home_Office_Broadband',  type: 'Broadband', supplier: 'Example Broadband' },
+  { match: 'examplemobile',    folder: '07_Mobile_Phone',           type: 'Mobile',    supplier: 'Example Mobile' },
+  { match: 'exampleevents',    folder: '09_Networking_Events',      type: 'Event',     supplier: 'Example Events' },
 ];
 const TZ = 'Pacific/Auckland';
 
@@ -193,13 +193,53 @@ for (const item of $input.all()) {
     n += 1;
     const fileName = `${day}_${route.type}_${route.supplier}${n > 1 ? '_' + n : ''}.pdf`;
     out.push({
-      json: { messageId: j.id, folder: route.folder, fileName, sender },
+      json: { hasFile: true, messageId: j.id, folder: route.folder, fileName, sender },
       binary: { data: { ...bin, fileName } },
     });
   }
 }
+// Nothing to save this time: one marker item keeps the run going so it can still be recorded as successful.
+if (!out.length) return [{ json: { hasFile: false } }];
 return out;
 ```
+
+## Gmail intake: search from the last successful run
+
+A fixed look-back such as `newer_than:10d` silently loses invoices after a long gap (lesson 34). Instead, remember when the last run finished and search from there, with an overlap, a cap and a fallback.
+
+Wiring: both triggers, then `Build search window`, then the Gmail node with the search set to the expression `{{ $json.query }}`. In parallel, `Build search window` also goes to an IF node `Run was late?` (condition: `{{ $json.late || $json.capped }}` is true), then a Gmail Send node with the late notice. After `Route attachments`, an IF node `Any PDF to save?` (condition: `{{ $json.hasFile }}` is true): true goes to Write File to Disk, then `Remember successful run`; false goes straight to `Remember successful run`. Set `Remember successful run` to Execute Once.
+
+```javascript
+// Build search window: from the last successful run (plus 2 days of overlap), never more than 60 days back.
+// First run, or a manual test run (n8n does not store this value then): falls back to 10 days.
+const MAX_DAYS = 60, FALLBACK_DAYS = 10, OVERLAP_DAYS = 2, LATE_AFTER_DAYS = 9;
+const store = $getWorkflowStaticData('global');
+const now = Date.now();
+const last = store.lastSuccess ? new Date(store.lastSuccess).getTime() : null;
+const daysSince = last ? (now - last) / 86400000 : null;
+let lookback = last ? Math.ceil(daysSince) + OVERLAP_DAYS : FALLBACK_DAYS;
+const capped = lookback > MAX_DAYS;
+lookback = Math.min(lookback, MAX_DAYS);
+const from = new Date(now - lookback * 86400000);
+const ymd = from.toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' }).replace(/-/g, '/');
+return [{ json: {
+  query: `has:attachment filename:pdf after:${ymd}`,
+  lookbackDays: lookback,
+  daysSinceLastRun: last ? Math.round(daysSince * 10) / 10 : null,
+  late: last ? daysSince > LATE_AFTER_DAYS : false,
+  capped,
+} }];
+```
+
+```javascript
+// Remember successful run: records that this run finished.
+// n8n keeps this value only for published (scheduled) runs, not for manual test runs.
+const store = $getWorkflowStaticData('global');
+store.lastSuccess = new Date().toISOString();
+return [{ json: { lastSuccess: store.lastSuccess } }];
+```
+
+The late notice cannot fire when n8n was off, because nothing is running. It tells you after the fact how far back the search went.
 
 ## Formatted Excel report for the accountant (ExcelJS)
 

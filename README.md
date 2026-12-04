@@ -69,6 +69,7 @@ It helps you:
 - **Build the register.** Read PDFs, extract invoice lines with an AI node, write one Excel row per line, and process only new files so you do not pay the AI to re-read old ones.
 - **Stop double counting.** A duplicate check (same supplier and invoice number under a different file), a monthly summary that counts each invoice once, and a run log computed from the register itself.
 - **Show amounts in your own currency, honestly.** A currency column from published reference rates, labelled as an estimate, with a plan to reconcile against the bank statement.
+- **Survive a missed week.** Search email from the last successful run instead of a fixed window, get a notice when a run was late, make a missed run catch up on restart, and flag estimates that never find their bank statement.
 - **Get told when something needs you.** An email when an automatic run fails and another when new invoices need review, including the Google Cloud setup that does not silently expire after seven days.
 - **Test without damaging real data.** Why saved test data can overwrite a register, and the safest end-to-end test (copy an invoice under a new name).
 - **Deliver a report a client is proud to open.** A formatted Excel for the accountant built automatically on every run (cards, month and category tables, highlighted biggest row, business use %), configurable with the client's logo, colours and fonts, plus a brand intake list, layout rules and a checklist to run before handover.
@@ -99,7 +100,7 @@ To use them in one project only, copy them into that project's `.claude/skills/`
 1. Download the ZIPs for the skills you want. They're ready to upload as they are, so don't unzip them:
    - **[web-launch-checklist.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/web-launch-checklist.zip)**
    - **[web-design-playbook.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/web-design-playbook.zip)**
-   - **[n8n-local-workflows.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/n8n-local-workflows.zip)** (available once the next release is published)
+   - **[n8n-local-workflows.zip](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest/download/n8n-local-workflows.zip)**
 
    These links always point to the [latest release](https://github.com/gabrielaoliveranz/claude-web-skills/releases/latest).
 2. In **Settings › Capabilities**, check that **Code execution and file creation** is on (called **Create and edit files** in the newer layout). Skills need it.
@@ -210,7 +211,7 @@ web-design-playbook/
 │   └── ...                   identity, phone screens, header, patterns, cards, motion, review
 └── assets/DESIGN-template.md template to define a new product's identity
 n8n-local-workflows/
-├── SKILL.md                  setup facts, the standard pattern, 33 lessons from real bugs
+├── SKILL.md                  setup facts, the standard pattern, 41 lessons from real bugs
 └── references/
     ├── recipes.md            code for the Code nodes (only new files, duplicate check, monthly summary, run log, review email, Gmail intake, accountant report)
     ├── money-and-reports.md  currency columns, bank statements and reconciliation
